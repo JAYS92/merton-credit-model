@@ -2,6 +2,9 @@
 
 A modular, tested Python package and Jupyter walkthrough implementing the **Merton (1974)** structural credit risk model to infer unobserved firm asset value (`V`), asset volatility (`σ_V`), distance-to-default (`DD`), and implied probability of default (`PD`).
 
+- **Interactive web page:** https://jays92.github.io/merton-credit-model/
+- **Walkthrough notebook:** [`notebooks/walkthrough.ipynb`](notebooks/walkthrough.ipynb)
+
 ## Architecture
 
 ```text

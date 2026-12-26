@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch (e) {}
+  </script>
+  <meta name="description" content="Interactive Merton (1974) structural credit model: log-space solver, KMV default point, live MSFT/AAPL/F snapshots, and Python package documentation.">
+  <meta name="theme-color" content="#050507">
+  <title>Merton (1974) Structural Credit Model — Jay Sorathiya</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261226">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="container nav-wrap">
+      <a class="brand" href="#top">
+        <img src="favicon.svg" alt="" width="32" height="32">
+        <span class="brand-text">
+          <span class="brand-name">merton-credit-model</span>
+          <span class="brand-sub">Structural Credit · Jay Sorathiya</span>
+        </span>
+      </a>
+
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#solver" class="hide-sm">Solver</a>
+          <a href="#snapshot" class="hide-sm">Live Snapshot</a>
+          <a href="#methodology" class="hide-sm">Methodology</a>
+          <a href="https://jays92.github.io/jay-sorathiya-github/">Portfolio ↗</a>
+          <a href="https://github.com/JAYS92/merton-credit-model" target="_blank" rel="noopener">GitHub ↗</a>
+        </nav>
+
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color scheme">
+          <span class="theme-opt-dark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span class="sr-only">Switch to dark mode</span>
+          </span>
+          <span class="theme-opt-light">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <span class="sr-only">Switch to light mode</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container">
+        <div class="hero-inner">
+          <p class="hero-kicker">Python Package · Interactive Credit Risk Demo</p>
+          <h1>Merton (1974) Structural<br><em>Credit Model.</em></h1>
+          <p class="hero-lead">
+            A modular, tested Python package that recovers unobserved firm asset value (V) and asset volatility (σᵥ) from observable market data—using a KMV default point, log-space solving, and transparent validation checks.
+          </p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="#solver">Run interactive solver ↓</a>
+            <a class="btn btn-secondary" href="https://github.com/JAYS92/merton-credit-model" target="_blank" rel="noopener">View source on GitHub ↗</a>
+            <a class="btn btn-secondary" href="https://github.com/JAYS92/merton-credit-model/blob/main/notebooks/walkthrough.ipynb" target="_blank" rel="noopener">Walkthrough notebook ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="metrics-strip">
+        <div class="container metrics-grid">
+          <div class="metric-cell">
+            <div class="metric-val tabular">21<span>/</span>21</div>
+            <div class="metric-label">Passing pytest checks covering identities, round-trip, and edge cases</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-val">Log-space</div>
+            <div class="metric-label">Solver parameterization keeping trial V &gt; 0 and σᵥ &gt; 0</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-val">KMV D</div>
+            <div class="metric-label">Default point convention: ST debt + 0.5 × LT debt</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-val tabular">252<span>d</span></div>
+            <div class="metric-label">Annualized sample volatility of daily log returns</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 Interactive Solver -->
+    <section class="section" id="solver">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-idx">01 / Solver</span>
+          <div>
+            <h2 class="section-title">Interactive <em>log-space</em> solver.</h2>
+            <p class="section-subtitle">
+              Runs the exact same two-equation log-space system in your browser using analytical Newton-Raphson. Select a real 2026-12-26 ticker snapshot or edit any input directly.
+            </p>
+          </div>
+        </div>
+
+        <div class="solver-grid">
+          <div class="panel">
+            <span class="mono-label">Load Preset</span>
+            <div class="preset-row" role="group" aria-label="Sample credit profiles">
+              <button type="button" class="preset-btn is-active" data-preset="ford">F (Ford)</button>
+              <button type="button" class="preset-btn" data-preset="msft">MSFT</button>
+              <button type="button" class="preset-btn" data-preset="aapl">AAPL</button>
+              <button type="button" class="preset-btn" data-preset="hy">Synthetic HY</button>
+              <button type="button" class="preset-btn" data-preset="distressed">Distressed</button>
+            </div>
+
+            <div class="input-stack">
+              <div class="field">
+                <div class="field-top">
+                  <label for="inpE">Equity market value (E)</label>
+                  <span>$B or $M</span>
+                </div>
+                <input id="inpE" type="number" step="0.5" min="0.5" value="50.91">
+              </div>
+
+              <div class="field">
+                <div class="field-top">
+                  <label for="inpSigmaE">Equity volatility (σₑ)</label>
+                  <span>% annualized</span>
+                </div>
+                <input id="inpSigmaE" type="number" step="0.25" min="1" max="200" value="37.75">
+              </div>
+
+              <div class="field">
+                <div class="field-top">
+                  <label for="inpD">KMV default point (D)</label>
+                  <span>ST + 0.5 × LT</span>
+                </div>
+                <input id="inpD" type="number" step="0.5" min="0.5" value="110.32">
+              </div>
+
+              <div class="field">
+                <div class="field-top">
+                  <label for="inpR">Risk-free rate (r)</label>
+                  <span>% cont. comp.</span>
+                </div>
+                <input id="inpR" type="number" step="0.1" min="-2" max="20" value="4.5">
+              </div>
+
+              <div class="field">
+                <div class="field-top">
+                  <label for="inpT">Horizon / maturity (T)</label>
+                  <span>years</span>
+                </div>
+                <input id="inpT" type="number" step="0.25" min="0.1" max="10" value="1.0">
+              </div>
+
+              <div class="field">
+                <div class="field-top">
+                  <label for="inpMu">Asset drift for PD (μ)</label>
+                  <span>% (μ = r is risk-neutral)</span>
+                </div>
+                <input id="inpMu" type="number" step="0.1" min="-10" max="25" value="4.5">
+                <span class="field-note">Set μ &gt; r to test physical-measure distance-to-default.</span>
+              </div>
+            </div>
+
+            <div class="solver-error" id="solverError" role="alert"></div>
+          </div>
+
+          <div>
+            <div class="kpi-grid" aria-live="polite">
+              <div class="kpi-cell">
+                <small>Implied Assets (V)</small>
+                <strong id="resV" class="tabular">—</strong>
+                <sub>Unobservable firm value</sub>
+              </div>
+              <div class="kpi-cell">
+                <small>Implied Asset Vol (σᵥ)</small>
+                <strong id="resSigmaV" class="tabular">—</strong>
+                <sub>De-levered volatility</sub>
+              </div>
+              <div class="kpi-cell">
+                <small>Leverage (D / V)</small>
+                <strong id="resLev" class="tabular">—</strong>
+                <sub>Default point / assets</sub>
+              </div>
+              <div class="kpi-cell is-accent" id="ddCell">
+                <small>Distance-to-Default</small>
+                <strong id="resDD" class="tabular">—</strong>
+                <sub>Standard deviations to D</sub>
+              </div>
+              <div class="kpi-cell is-accent" id="pdCell">
+                <small>Implied PD · N(−DD)</small>
+                <strong id="resPD" class="tabular">—</strong>
+                <sub>Over horizon T</sub>
+              </div>
+              <div class="kpi-cell">
+                <small>Implied Spread</small>
+                <strong id="resSpread" class="tabular">—</strong>
+                <sub>Over risk-free rate r</sub>
+              </div>
+            </div>
+
+            <div class="charts-grid">
+              <div class="chart-panel">
+                <div class="chart-head">
+                  <h3>Default Tail Distribution</h3>
+                  <span>Z ~ N(0, 1)</span>
+                </div>
+                <svg id="normalSvg" viewBox="0 0 380 195" width="100%" height="195" role="img" aria-label="Standard normal distribution showing distance-to-default cutoff and shaded tail"></svg>
+              </div>
+              <div class="chart-panel">
+                <div class="chart-head">
+                  <h3>PD vs. Asset Volatility</h3>
+                  <span>σᵥ ± 15%</span>
+                </div>
+                <svg id="sensSvg" viewBox="0 0 380 195" width="100%" height="195" role="img" aria-label="Implied probability of default sensitivity curve across asset volatility"></svg>
+              </div>
+            </div>
+
+            <div class="diag-strip">
+              <span>Solver: <strong>Log-space 2×2 Newton-Raphson</strong></span>
+              <span>Iterations: <strong id="diagIter" class="tabular">—</strong></span>
+              <span>Max residual: <strong id="diagResid" class="tabular">—</strong></span>
+              <span>Implied Debt Value: <strong id="diagDebtVal" class="tabular">—</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 Verified Snapshot -->
+    <section class="section section-surface" id="snapshot">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-idx">02 / Live Run</span>
+          <div>
+            <h2 class="section-title">Verified Python output: <em>MSFT, AAPL &amp; F.</em></h2>
+            <p class="section-subtitle">
+              Exact results produced by the repository's <code>fetch_firm_inputs()</code> and <code>solve_merton()</code> pipeline on 2026-12-26 (r = 4.5%, T = 1.0 yr, μ = r).
+            </p>
+          </div>
+        </div>
+
+        <div class="table-panel">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Ticker</th>
+                  <th scope="col">Equity E</th>
+                  <th scope="col">KMV D</th>
+                  <th scope="col">Implied V</th>
+                  <th scope="col">σₑ</th>
+                  <th scope="col">Implied σᵥ</th>
+                  <th scope="col">D / V</th>
+                  <th scope="col">DD</th>
+                  <th scope="col">1Y RN PD</th>
+                  <th scope="col">Residual</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">MSFT</th>
+                  <td class="tabular">$3,465.29B</td>
+                  <td class="tabular">$24.76B</td>
+                  <td class="tabular">$3,488.96B</td>
+                  <td class="tabular">34.96%</td>
+                  <td class="tabular">34.72%</td>
+                  <td class="tabular">0.7%</td>
+                  <td class="tabular">14.21 σ</td>
+                  <td class="tabular">0.0000%</td>
+                  <td class="tabular">5.64e-16</td>
+                </tr>
+                <tr>
+                  <th scope="row">AAPL</th>
+                  <td class="tabular">$5,023.34B</td>
+                  <td class="tabular">$46.01B</td>
+                  <td class="tabular">$5,067.32B</td>
+                  <td class="tabular">25.50%</td>
+                  <td class="tabular">25.28%</td>
+                  <td class="tabular">0.9%</td>
+                  <td class="tabular">18.65 σ</td>
+                  <td class="tabular">0.0000%</td>
+                  <td class="tabular">9.72e-16</td>
+                </tr>
+                <tr>
+                  <th scope="row">F</th>
+                  <td class="tabular">$50.91B</td>
+                  <td class="tabular">$110.32B</td>
+                  <td class="tabular">$156.38B</td>
+                  <td class="tabular">37.75%</td>
+                  <td class="tabular">12.30%</td>
+                  <td class="tabular">70.5%</td>
+                  <td class="tabular">3.14 σ</td>
+                  <td class="tabular">0.0842%</td>
+                  <td class="tabular">3.74e-11</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-footnote">
+            Note: Ford (<code>F</code>) illustrates leverage de-levering clearly (σₑ 37.75% → σᵥ 12.30%). Its consolidated debt includes Ford Motor Credit (captive auto-finance debt)—a classic balance-sheet nuance to review when interpreting structural credit outputs.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 Methodology & Limitations -->
+    <section class="method-band" id="methodology">
+      <div class="container">
+        <div class="method-header">
+          <span class="section-idx">03 / Spec</span>
+          <h2 class="section-title">Equations, architecture &amp; <em>limitations.</em></h2>
+        </div>
+
+        <div class="method-grid">
+          <div class="method-block">
+            <h3>Mathematical Specification</h3>
+            <p>
+              Equity is modeled as a European call option on firm assets V with strike equal to debt default point D at horizon T. Combining Black-Scholes-Merton with Itô's lemma yields two coupled equations in the unobservable pair (V, σᵥ):
+            </p>
+            <div class="eq-card">
+              E = V · N(d₁) − D · e<sup>−rT</sup> · N(d₂)<br>
+              σₑ · E = N(d₁) · σᵥ · V<br>
+              <span>DD = [ ln(V / D) + (μ − ½σᵥ²)T ] / (σᵥ√T)</span><br>
+              <span>PD = N(−DD)</span>
+            </div>
+            <p>
+              The Python package separates concerns into three focused modules: <code>math_core.py</code> (pure equations), <code>solver.py</code> (<code>scipy.optimize.root</code> in log-space), and <code>data.py</code> (KMV default point, 252-day log-vol, and currency check).
+            </p>
+            <a class="inline-link" href="https://github.com/JAYS92/merton-credit-model" target="_blank" rel="noopener">Inspect Python source ↗</a>
+          </div>
+
+          <div class="method-block">
+            <h3>Model Limitations</h3>
+            <ul class="limit-list">
+              <li><strong>Single maturity barrier:</strong> Evaluates default only at horizon T; interim coupon misses and covenant breaches require first-passage extensions.</li>
+              <li><strong>Lognormal diffusion:</strong> Continuous asset paths omit jump risk and fat tails, so short-horizon investment-grade spreads are typically understated.</li>
+              <li><strong>Consolidated debt stack:</strong> Collapses secured, subordinated, and captive finance debt (such as Ford Motor Credit) into a single scalar default point.</li>
+              <li><strong>Backward-looking volatility:</strong> 1-year historical log-return volatility can lag sudden market stress relative to option-implied volatility.</li>
+              <li><strong>Educational scope:</strong> Built strictly with public market data for learning and portfolio demonstration—not issuer ratings or investment advice.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Merton (1974) Structural Credit Model · Jay Sorathiya</span>
+      <span><a href="https://jays92.github.io/jay-sorathiya-github/">Portfolio ↗</a> &nbsp;·&nbsp; <a href="https://github.com/JAYS92/merton-credit-model" target="_blank" rel="noopener">GitHub Repo ↗</a></span>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <script src="solver.js?v=20261226"></script>
+</body>
+</html>
