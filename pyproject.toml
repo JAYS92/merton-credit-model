@@ -1,0 +1,18 @@
+[project]
+name = "merton-credit-model"
+version = "0.1.0"
+description = "Merton (1974) structural credit model: distance-to-default and implied probability of default."
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "pandas>=2.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+notebook = ["matplotlib>=3.8", "jupyter>=1.0", "yfinance>=0.2"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
